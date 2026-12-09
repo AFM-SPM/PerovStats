@@ -31,6 +31,8 @@ class Grain:
     """
     grain_id: int
     indented: bool = False
+    is_lowest_extreme: bool = False
+    is_highest_extreme: bool = False
     grain_image: np.ndarray | None = None
     grain_mask: np.ndarray | None = None
     grain_mask_outline: np.ndarray | None = None
@@ -64,6 +66,8 @@ class Grain:
             "bbox_centre_y": self.grain_centre_coords[1],
             "bbox_width_px": self.grain_size_px[0],
             "bbox_height_px": self.grain_size_px[1],
+            "is_lowest_extreme": self.is_lowest_extreme,
+            "is_highest_extreme": self.is_highest_extreme,
         }
 
 
@@ -206,3 +210,4 @@ class PerovStats:
     images: list[ImageData] | None = None
     config: dict[str, any] | None = None
     cutoff_nm: float | None = None
+    output_dir: str | None = None

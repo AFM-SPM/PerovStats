@@ -103,6 +103,8 @@ def find_grains(
         f"[{filename}] : Obtained {image_object.num_grains} grains",
     )
 
+    mark_extremes(image_object)
+
     mask_rgb = mask_data["mask_rgb"]
     mask_rgb[image_object.indent_mask > 0] = [0, 0, 0]
     image_object.mask_rgb = mask_rgb
@@ -459,3 +461,15 @@ def remove_outliers(
             num_removed += 1
 
     return labelled_mask, num_removed
+
+
+def mark_extremes(image_object: ImageData):
+    """Mark grains fully over/ under the high/ low thresholds."""
+    # for top/ bottom checks
+        # calculate real vals from percentages (config)
+
+        # for grain in image_object:
+            # if lowest part of grain under the low threshold (and same for high)
+                # mark grain's is_low_extreme / high one
+            # else
+                # do nothing

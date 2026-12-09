@@ -14,7 +14,7 @@ from .pruning import find_splits, prune_mask
 
 # Cellpose ML parameters
 CELLPOSE_FLOW_THRESHOLD = 0.9
-CELLPOSE_PROB_THRESHOLD = -1
+CELLPOSE_PROB_THRESHOLD = -2
 CELLPOSE_MIN_SIZE = 5
 
 MORPHOLOGY_DISK_RADIUS = 3
@@ -84,6 +84,7 @@ def segment_image_cellpose(config: dict[str, any], image_object: ImageData) -> N
         cellprob_threshold=CELLPOSE_PROB_THRESHOLD,
         min_size=CELLPOSE_MIN_SIZE,
         tile_overlap=0.2,
+        normalize={"tile_norm_blocksize": 128},
     )
 
     logger.success(f"[{image_object.filename}] : Mask created, Returning image to original size.")

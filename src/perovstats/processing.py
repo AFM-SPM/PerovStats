@@ -1,3 +1,4 @@
+from datetime import datetime
 import time
 from pathlib import Path
 
@@ -60,6 +61,10 @@ def run_process(
     logger.info("----------------------------------------------------------")
     logger.info(f"Loaded {len(perovstats_object.images)} images")
 
+    perovstats_object.output_dir = f"PerovStats - {datetime.now():%Y-%m-%d %H-%M-%S}"
+    config["output_dir"] = str(config["output_dir"] / Path(perovstats_object.output_dir))
+    logger.info(f"Output data will be saved to: {config['output_dir']}")
+
     # Find cutoff if not defined in config
     freqsplit_config = config["fourier"]
     edge_width = freqsplit_config["edge_width"]  # nm^-1
@@ -106,24 +111,24 @@ def run_process(
 
         logger.info(f"[{image_object.filename}] : *** Exporting data ***")
         # Save image and grain data to their own .csv file
+        save_images(perovstats_object.config, image_object)
+
         image_df = pd.DataFrame([image_object.to_dict()])
         grains_list = []
         for grain in image_object.grains.values():
             grains_list.append(grain.to_dict())
         grain_df = pd.DataFrame(grains_list)
 
-        save_images(perovstats_object.config, image_object)
-
-        output_filename = f"{output_dir}/{image_object.filename}/image_statistics.csv"
+        output_filename = f"{config['output_dir']}/{image_object.filename}/image_statistics.csv"
         save_to_csv(image_df, output_filename)
-        output_filename = f"{output_dir}/{image_object.filename}/grain_statistics.csv"
+        output_filename = f"{config['output_dir']}/{image_object.filename}/grain_statistics.csv"
         save_to_csv(grain_df, output_filename)
         # Save the config settings in a .yaml
-        output_filename = Path(output_dir) / Path(image_object.filename) / "config.yaml"
+        output_filename = Path(config["output_dir"]) / Path(image_object.filename) / "config.yaml"
         save_config(perovstats_object.config, output_filename)
 
         logger.info(
-            f"[{image_object.filename}] : Exported data and config to {Path(output_dir) / Path(image_object.filename)}",
+            f"[{image_object.filename}] : Exported data and config to {Path(config['output_dir']) / Path(image_object.filename)}",
         )
 
     time_end = time.perf_counter()

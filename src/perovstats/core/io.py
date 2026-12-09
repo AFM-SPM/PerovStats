@@ -1,21 +1,23 @@
 from __future__ import annotations
+
+import math
+import os
 from importlib import resources
 from pathlib import Path
-import math
 
-from yaml import safe_dump
+import matplotlib.patheffects as path_effects
+import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
-import matplotlib.pyplot as plt
-import matplotlib.patheffects as path_effects
-from matplotlib_scalebar.scalebar import ScaleBar
 import pandas as pd
 import seaborn as sns
+import topostats
+from matplotlib_scalebar.scalebar import ScaleBar
 from skimage import morphology
 from skimage.measure import regionprops
-import topostats
+from yaml import safe_dump
 
-from .classes import ImageData
+from .classes import Grain, ImageData
 from .image_processing import normalise_array
 
 
@@ -47,7 +49,7 @@ class Images:
         number_grains: bool = False,
         use_scalebar: bool = False,
         cmap: str | None = None,
-        region_properties: dict = None,
+        region_properties: dict | None= None,
         savefig_format: str = "png",
         axes: bool = False,
         dpi: int | None = None,
@@ -244,7 +246,7 @@ def number_grain_plots(
     return fig, ax
 
 
-def save_images(config: dict[str, any], image_object: ImageData, variation: str=None) -> None:
+def save_images(config: dict[str, any], image_object: ImageData, variation: str | None = None) -> None:
     """
     Save all figures/ images defined in `image_set` in config, creating a new Images class
     instance for each and passing the relevant arguments.
@@ -394,15 +396,80 @@ def save_images(config: dict[str, any], image_object: ImageData, variation: str=
             font_size=font_size,
         ).save_figure()
 
+    labels = np.zeros(image_object.image_original.shape, dtype=np.int32)
+    for grain_id, grain in image_object.grains.items():
+        min_row, min_col, max_row, max_col = grain.grain_bbox
+        labels[min_row:max_row, min_col:max_col][grain.grain_mask.astype(bool)] = grain_id
+
+    os.makedirs(save_dir / "npz", exist_ok=True)
+
+    np.savez_compressed(
+        save_dir / f"npz/{filename}_grains.npz",
+        labels=labels,
+        grains=image_object.grains,
+        pixel_to_nm_scaling=image_object.pixel_to_nm_scaling
+    )
+    np.savez_compressed(
+        save_dir / f"npz/{filename}_original.npz",
+        height_image=image_object.image_original,
+        pixel_to_nm_scaling=image_object.pixel_to_nm_scaling
+    )
+    np.savez_compressed(
+        save_dir / f"npz/{filename}_highpass.npz",
+        height_image=image_object.high_pass,
+        pixel_to_nm_scaling=image_object.pixel_to_nm_scaling
+    )
+
+    # if threshold_extremes:
+    #     percentages = config["segmentation"]["extremes"]
+
+    #     height_image = image_object.image_original
+    #     low_threshold, high_threshold = np.percentile(height_image, [percentages["low_percent"], 100 - percentages["high_percent"]])
+
+    #     extreme_ids = {"lowest": [], "highest": []}
+    #     for grain_id, grain in image_object.grains.items():
+    #         heights = get_grain_heights(image_object, grain)
+    #         grain.is_lowest_extreme = max(heights) < low_threshold
+    #         grain.is_highest_extreme = min(heights) > high_threshold
+    #         if grain.is_lowest_extreme:
+    #             extreme_ids["lowest"].append(grain_id)
+    #         elif grain.is_highest_extreme:
+    #             extreme_ids["highest"].append(grain_id)
+
+    #     extreme_cmap = plt.get_cmap(cmap).copy()
+    #     extreme_cmap.set_bad("black")
+
+    #     for label, grain_ids in extreme_ids.items():
+    #         if not grain_ids:
+    #             continue  # no grains in this group, nothing to draw
+    #         extreme_mask = build_mask_for_grains(image_object, grain_ids)
+    #         padded = np.pad(extreme_mask.astype(bool), 1, mode="edge")
+    #         closed = ndimage.binary_closing(padded, structure=np.ones((3,3), dtype=bool))
+    #         closed = closed[1:-1,1:-1]
+    #         mask = closed.astype(bool)
+    #         extreme_image = np.where(mask, image_object.high_pass, np.nan)
+
+    #         Images(
+    #             data=extreme_image,
+    #             output_dir=Path(save_dir) / label,
+    #             filename=f"{filename}_mask_{label}",
+    #             pixel_to_nm_scaling=image_object.pixel_to_nm_scaling,
+    #             title=f"{label} grains only - masked image",
+    #             cmap=extreme_cmap,
+    #             dpi=dpi,
+    #             use_scalebar=scalebar,
+    #             font_size=font_size,
+    #         ).save_figure()
+
 
 def save_image(
         image: np.ndarray,
         output_dir: Path,
         filename: str,
         cmap: str = 'afmhot',
-        vmin: float = None,
-        vmax: float = None,
-        pixel_to_nm_scaling: float = None
+        vmin: float | None = None,
+        vmax: float | None = None,
+        pixel_to_nm_scaling: float | None = None
     ) -> None:
     """
     Save an array to file as an image
@@ -558,3 +625,21 @@ def label_regions(image: npt.NDArray, background: int = 0) -> npt.NDArray:
             2-D Numpy array of image with regions numbered.
         """
         return morphology.label(image, background)
+
+
+def get_grain_heights(image_object: ImageData, grain: Grain) -> list[float]:
+    min_row, min_col, max_row, max_col = grain.grain_bbox
+    local_heights = image_object.image_original[min_row:max_row, min_col:max_col]
+
+    return local_heights[grain.grain_mask.astype(bool)]
+
+
+def build_mask_for_grains(image_object: ImageData, grain_ids: list) -> np.ndarray:
+    full_mask = np.zeros(image_object.image_original.shape, dtype=bool)
+
+    for grain_id in grain_ids:
+        grain = image_object.grains[grain_id]
+        min_row, min_col, max_row, max_col = grain.grain_bbox
+        full_mask[min_row:max_row, min_col:max_col] |= grain.grain_mask.astype(bool)
+
+    return full_mask.astype(image_object.image_original.dtype)
