@@ -420,47 +420,6 @@ def save_images(config: dict[str, any], image_object: ImageData, variation: str 
         pixel_to_nm_scaling=image_object.pixel_to_nm_scaling
     )
 
-    # if threshold_extremes:
-    #     percentages = config["segmentation"]["extremes"]
-
-    #     height_image = image_object.image_original
-    #     low_threshold, high_threshold = np.percentile(height_image, [percentages["low_percent"], 100 - percentages["high_percent"]])
-
-    #     extreme_ids = {"lowest": [], "highest": []}
-    #     for grain_id, grain in image_object.grains.items():
-    #         heights = get_grain_heights(image_object, grain)
-    #         grain.is_lowest_extreme = max(heights) < low_threshold
-    #         grain.is_highest_extreme = min(heights) > high_threshold
-    #         if grain.is_lowest_extreme:
-    #             extreme_ids["lowest"].append(grain_id)
-    #         elif grain.is_highest_extreme:
-    #             extreme_ids["highest"].append(grain_id)
-
-    #     extreme_cmap = plt.get_cmap(cmap).copy()
-    #     extreme_cmap.set_bad("black")
-
-    #     for label, grain_ids in extreme_ids.items():
-    #         if not grain_ids:
-    #             continue  # no grains in this group, nothing to draw
-    #         extreme_mask = build_mask_for_grains(image_object, grain_ids)
-    #         padded = np.pad(extreme_mask.astype(bool), 1, mode="edge")
-    #         closed = ndimage.binary_closing(padded, structure=np.ones((3,3), dtype=bool))
-    #         closed = closed[1:-1,1:-1]
-    #         mask = closed.astype(bool)
-    #         extreme_image = np.where(mask, image_object.high_pass, np.nan)
-
-    #         Images(
-    #             data=extreme_image,
-    #             output_dir=Path(save_dir) / label,
-    #             filename=f"{filename}_mask_{label}",
-    #             pixel_to_nm_scaling=image_object.pixel_to_nm_scaling,
-    #             title=f"{label} grains only - masked image",
-    #             cmap=extreme_cmap,
-    #             dpi=dpi,
-    #             use_scalebar=scalebar,
-    #             font_size=font_size,
-    #         ).save_figure()
-
 
 def save_image(
         image: np.ndarray,
