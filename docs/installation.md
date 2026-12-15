@@ -2,7 +2,7 @@
 
 ## Python 3.11
 
-### PerovStats requires python versoin 3.11 to run. If you are not sure which version you have installed:
+### PerovStats requires python version 3.11 to run. If you are not sure which version you have installed:
 
 - Open the command prompt or terminal:
 
