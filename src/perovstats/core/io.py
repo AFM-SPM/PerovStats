@@ -419,6 +419,11 @@ def save_images(config: dict[str, any], image_object: ImageData, variation: str 
         height_image=image_object.high_pass,
         pixel_to_nm_scaling=image_object.pixel_to_nm_scaling
     )
+    np.savez_compressed(
+            save_dir / f"npz/{filename}_lowpass.npz",
+            height_image=image_object.low_pass,
+            pixel_to_nm_scaling=image_object.pixel_to_nm_scaling
+        )
 
 
 def save_image(
