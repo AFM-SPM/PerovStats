@@ -195,7 +195,7 @@ This uses the settings in `src/perovstats/default_config.yaml`. Please don't mov
 Put a custom config file (see the [configuration guide](config.md)) or any of these options **before** the word `process`:
 
 | Option | What it does | Example |
-|---|---|---|
+| --- | --- | --- |
 | `-h`, `--help` | Lists the options. | `perovstats --help` |
 | `-c`, `--config_file` | Use your own config file; its settings override the defaults. | `perovstats -c "C:/path/to/config.yaml" process` |
 | `-d`, `--base_dir` | The **folder** to look for scans in (not a single file). | `perovstats -d "C:/path/to/scans/" process` |

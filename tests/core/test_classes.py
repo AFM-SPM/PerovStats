@@ -8,15 +8,17 @@ from perovstats.core.classes import Grain, ImageData
     [
         pytest.param(
             {
-                "grain_id": 0,
-                "grain_area": 10.2,
-                "grain_circularity": 0.6,
-                "grain_volume": None,
-                "indented": False,
+                'grain_id': 0,
+                'grain_area': 10.2,
+                'grain_circularity': 0.6,
+                'grain_volume': None,
+                'indented': False,
                 'bbox_centre_x': 0,
                 'bbox_centre_y': 0,
                 'bbox_height_px': 10,
                 'bbox_width_px': 10,
+                'is_highest_extreme': False,
+                'is_lowest_extreme': False,
             }
         ),
     ]

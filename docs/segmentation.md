@@ -9,7 +9,7 @@ Even cellpose isn't perfect: it will sometimes split a grain in two or merge nei
 ## The two methods
 
 | | **Cellpose** (use this) | Traditional (previews only) |
-|---|---|---|
+| --- | --- | --- |
 | **For** | All real results | Quick checks and testing |
 | **Accuracy** | Good | Not reliable enough for results |
 | **Tuning needed** | None | Yes, for every new kind of sample |

@@ -63,7 +63,7 @@ Each scan gets its own folder, named after the scan file (including its extensio
 Which images are saved is set by `image_set` in the settings.
 
 | File | What it shows |
-|---|---|
+| --- | --- |
 | `_original.png` | The scan as loaded |
 | `_lowpass.png` | The large-scale shape of the material underneath (removed before finding grains) |
 | `_highpass.png` | The perovskite detail that grains are found in |
@@ -79,7 +79,7 @@ Every image has a scale bar if `scalebar` is on.
 ### Data files
 
 | File | Contents |
-|---|---|
+| --- | --- |
 | `grain_statistics.csv` | One row per grain: its area, circularity and other measurements. After isolate_extremes has run, it also has `is_lowest_extreme` / `is_highest_extreme` columns marking the valley and peak grains. |
 | `image_statistics.csv` | One row for the scan: number of grains, grains per nm², mean, median and mode grain size, pixel size, and values chosen during processing (such as the cutoff wavelength and segmentation threshold). |
 | `config.yaml` | Every setting used, so the run can be repeated exactly. After isolate_extremes has run, it also has an `extremes_isolation` section with the method and settings used. |
