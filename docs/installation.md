@@ -1,59 +1,115 @@
-# PerovStats Installation instructions
+# Installing PerovStats
 
-## Python 3.11
+These steps take about 15 minutes the first time. You only need to do them once. To get newer versions later, see the [updating guide](updating.md).
 
-### PerovStats requires python versoin 3.11 to run. If you are not sure which version you have installed:
+You'll type a few commands into a **terminal** (also called a command prompt). To open one:
 
-- Open the command prompt or terminal:
+- **Windows:** press the Windows key, type `cmd` and press **Enter**
+- **macOS:** press **Command (⌘) + Space**, type `Terminal` and press **Enter**
+- **Linux:** press **Ctrl + Alt + T**
 
-    - **Windows:** Press the windows key, type `cmd` and press **Enter**
-    - **macOS:** Press **Command (⌘) + Spacebar**, type `Terminal` and press **Enter**
-    - **Linux:** Press **Ctrl + Alt + T**
-
-- Check your python version (if installed)
-
-    Type `py --list` in the window that opens to get a list of all installed python versions. Python 3.11 will look like this: `-V:3.11          Python 3.11 (64-bit)`.
-
-    If you do not see python 3.11 or you do not have any version on your system you will have to download it from [here](https://www.python.org/downloads/release/python-3110/) (select the installer from the bottom of the page that matches your operating system).
-
-    Python 3.11 will now be on your system and ready to use. Confirm this by typing the `py --list` command again.
+To run a command, type it (or paste it) and press **Enter**.
 
 ---
 
-## Repo cloning and virtual environment
+## 1. Install Python 3.11
 
-- A virtual environment is best used for storing and running PerovStats. Inside the folder you would like PerovStats to be saved to:
+PerovStats needs **Python 3.11** specifically. Newer and older versions won't work. Check whether you already have it:
 
-    - Create the virtual environment with:
+- **Windows:** type `py --list`. If you see a line like `-V:3.11   Python 3.11 (64-bit)`, you have it.
+- **macOS/Linux:** type `python3.11 --version`. If it replies `Python 3.11.something`, you have it.
 
-        - **Windows:** `py -3.11 -m venv venv`
-        - **macOS/Linux:** `python3.11 -m venv venv`
+If you don't have it:
 
-        This will create a new folder within the project called `venv`.
+- **Windows and macOS:** download the installer from the [Python 3.11.9 page](https://www.python.org/downloads/release/python-3119/). Choose the one for your system from the **Files** list at the bottom of the page: *Windows installer (64-bit)* for most Windows PCs, or *macOS 64-bit universal2 installer* for a Mac. Run it and accept the defaults. (3.11.9 is the last version of 3.11 with a ready-made installer.)
+- **Linux:** install `python3.11` and `python3.11-venv` with your package manager.
 
-    - Now you can start up the environment with:
+Then run the check above again to confirm.
 
-        - **Windows:** `venv\Scripts\activate`
-        - **macOS/Linux:** `source venv/bin/activate`
+## 2. Install Git
 
-        In both cases you will see `(venv)` appear on the left of your command line.
+Git downloads PerovStats and later fetches updates. Check whether you have it by typing `git --version`. If you get an error, install it from [git-scm.com/downloads](https://git-scm.com/downloads) with the default options, then **close and reopen the terminal**.
 
-- Once the virutal environment is activated, open a command prompt or terminal in the folder `/venv` is in (or whatever you called it). You can navigate through folders in the terminal by typing `cd [childFolder]` or return to the last parent folder with `cd ..`
+## 3. Download PerovStats
 
-- Once inside the correct folder, clone the github repo by entering this command:
+1. In the terminal, go to the folder you want PerovStats to live in, for example your Documents folder:
 
-    `git clone https://github.com/AFM-SPM/PerovStats.git`
+   ```console
+   cd Documents
+   ```
 
-- When it has finishing downloading, type `cd PerovStats` to enter the project directory
+   (`cd <folder>` moves into a folder; `cd ..` moves back up one.)
 
-- The requirments and dependencies must now be installed into the virtual environment. In the same directory still, type `pip install -r requirements.txt`
+2. Download PerovStats:
 
-  It may take a few minutes to install these packages.
-  
-    *Note: If a **yellow** warning appears about 'upgrading pip' this can be ignored and will not stop PerovStats from working.*
+   ```console
+   git clone https://github.com/AFM-SPM/PerovStats.git
+   ```
 
-- **If you would like to run PerovStats from the command line rather than/ as well as from jupyter notebooks:**
+3. Move into the new `PerovStats` folder. **Run every command from here on inside this folder.**
 
-    - Run the command `pip install -e .`
+   ```console
+   cd PerovStats
+   ```
 
-#### PerovStats should now be ready to run. Refer to `usage.md` for instructions on the next steps
+## 4. Create a virtual environment
+
+A *virtual environment* is a private space for PerovStats and the packages it uses, so they don't clash with anything else on your computer.
+
+1. Create it. This makes a folder called `venv` inside `PerovStats`:
+
+   - **Windows:** `py -3.11 -m venv venv`
+   - **macOS/Linux:** `python3.11 -m venv venv`
+
+2. Start it:
+
+   - **Windows:** `venv\Scripts\activate`
+   - **macOS/Linux:** `source venv/bin/activate`
+
+   `(venv)` now appears at the start of the line:
+
+   ![(venv) showing in terminal](./images/venv_check.jpg)
+
+   You'll need to start the virtual environment like this whenever you open a new terminal to use PerovStats.
+
+> **Windows PowerShell says "running scripts is disabled on this system"?** This happens in PowerShell, which is the default terminal in VS Code, but not in `cmd`. Run this once, then try activating again:
+>
+> ```console
+> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+> ```
+
+## 5. Install PerovStats' packages
+
+With `(venv)` showing, run:
+
+```console
+pip install -r requirements.txt
+```
+
+This can take several minutes. A **yellow** warning about upgrading pip can be ignored.
+
+**To use PerovStats from the command line** as well as the notebooks, also run:
+
+```console
+pip install -e .
+```
+
+## 6. (Optional) Use an Nvidia GPU for cellpose
+
+Cellpose, the more accurate way of finding grains, is much faster on a computer with an Nvidia graphics card, but only if the GPU version of its engine (PyTorch) is installed. To check, run:
+
+```console
+python -c "import torch; print(torch.cuda.is_available())"
+```
+
+- `True`: the GPU will be used. Nothing more to do.
+- `False` on a computer **with** an Nvidia GPU: install the GPU version of PyTorch using the command that the [PyTorch website](https://pytorch.org/get-started/locally/) gives for your system (choose *Pip* and a *CUDA* version), with `(venv)` showing. Then run the check again.
+- `False` on a computer without an Nvidia GPU: that's expected. Cellpose will still work, just more slowly, and the traditional method is unaffected.
+
+---
+
+## Done
+
+PerovStats is ready to use. Next, see the [usage guide](usage.md) to open the notebooks. Start with `perovstats-demo.ipynb`.
+
+When VS Code asks you to choose a **kernel** for a notebook, pick the `venv` you made in step 4. If it offers to install `ipykernel`, accept.

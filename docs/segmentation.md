@@ -1,56 +1,94 @@
-# PerovStats segmentation
+# Segmentation: finding the grains
 
-**Disclaimer:** Each method is still prone to inaccuracies and will not be perfect, but there are plans to improve them as time goes on.
+*Segmentation* is the step where PerovStats draws the boundary around each grain.
 
-## There are two segmentation methods available for you to use:
+> **Use cellpose for your results.** Cellpose is the segmentation method PerovStats is designed around, and the only one intended for data you will analyse or publish. The traditional method is kept only for quick previews and testing. Its grain outlines are not reliable enough for real results.
 
-### Traditional
+Even cellpose isn't perfect: it will sometimes split a grain in two or merge neighbouring grains. Improvements are planned.
 
-Traditional segmentation uses popular hard-coded segmentation methods to identify grain boundaries.
+## The two methods
 
-**Pros:**
-- Relatively fast, approx 10 seconds for a 512x512 image
-- Can still be sufficiently accurate if adjusted correctly for an image
+| | **Cellpose** (use this) | Traditional (previews only) |
+|---|---|---|
+| **For** | All real results | Quick checks and testing |
+| **Accuracy** | Good | Not reliable enough for results |
+| **Tuning needed** | None | Yes, for every new kind of sample |
+| **Speed** (512 × 512 scan) | Around 10 minutes on a normal computer; much faster with an Nvidia GPU | Seconds |
+| **First run** | Downloads the model (about 1 GB, once) | Nothing extra |
 
-**Cons:**
-- Requires tweaking of parameters for different image sizes/ grain sizes
-- Will contain some inaccuracies
+The traditional method can still be handy for checking that a scan loads and splits properly before starting a long cellpose run. The [demo notebook](../notebooks/perovstats-demo.ipynb) runs both on the same scan, so you can see the difference for yourself.
 
-### Cellpose ML
+---
 
-Cellpose is a machine learning software tool designed for complex grain finding for a range of images.
+## Cellpose (recommended)
 
-**Pros:**
-- Much more generalisable than traditional segmentation, can adapt to new image/ grain sizes without manual tweaking
-- Generally more accurate than traditional segmentation.
+### How it works
 
+[Cellpose](https://www.cellpose.org/) is a machine-learning model trained to find the outlines of objects in images. It is designed for cells, but works well on grains too. PerovStats:
 
-**Cons:**
-- Takes significantly longer than traditional segmentation, approx 10mins per 512x512 image.
-- Running for the first time requires the model to download, which is about 1GB and will take a few minutes to download. (This only needs to be downloaded once, it can be reused after this).
+1. Runs the model on the high-pass image to find each grain.
+2. Closes any small gaps in the outlines.
+3. Traces the boundaries as thin lines, following the lowest points between grains (`height_bias`, as above).
 
-## Selecting the method
+### Things to know
 
-There are a number of ways to choose the segmentation method you want to use depending on how you use PerovStats. See above for details on each method and their benefits/ drawbacks.
+- **No tuning:** cellpose has no settings to adjust in PerovStats.
+- **GPU:** if the computer has an Nvidia GPU that PyTorch can use, cellpose uses it automatically and runs much faster. The [installation guide](installation.md) shows how to check this.
+- **First run:** the model (about 1 GB) downloads automatically the first time. After that it's reused.
+- **Warnings:** messages may appear when cellpose finishes. They can be ignored as long as a green `SUCCESS` line follows.
 
-### Notebooks
-The third cell of the [batch processing notebook](../notebooks/perovstats-multi-process.ipynb) contains an editable `segmentation_method` variable. The options are "traditional" and "cellpose". Simply changing the text in this variable and re-running the notebook will switch the method it uses.
+---
 
-***Note:** The demo notebook runs both traditional and cellpose segmentation and displays the results side-by-side so you can see the difference, therefore method selection is not needed.*
+## Traditional (previews only)
 
-### Command line
-There are two ways to choose the method if you are running PerovStats from the command line:
-- **Command line argument:**
+> Not intended for results; see the note at the top of this page.
 
-    Using the `--segmentation` argument (alternatively just `-s`) followed by either `traditional` or `cellpose` will select this method for processing. The argument goes in between `perovstats` and `process` like so:
+### How it works
 
-        perovstats -s cellpose process
+1. **Smooths** the high-pass image to reduce noise.
+2. **Thresholds** it in small blocks (*local thresholding*), so each region is compared with its own surroundings rather than one value for the whole scan. This separates the grains from the boundaries between them.
+3. **Cleans** the result by filling small holes and closing small gaps.
+4. **Traces the boundaries** as thin lines, following the lowest points between grains (see `height_bias` below).
 
-- **Config file parameter:**
+### Settings
 
-    If you're using a custom config file (see the [configuration documentation](config.md) for help with this) you can choose the segmentation method by adding this to the file:
+These are in the `segmentation` section of the config. Sizes are in nm, so they suit scans of any pixel size.
 
-        segmentation:
-            segmentation_method: [traditional or cellpose]
+| Setting | Default | What it does |
+|---|---|---|
+| `traditional: threshold_offset` | `-0.5` | **The main one to tune.** Shifts the threshold up or down. *Lower* it if neighbouring grains are being merged; *raise* it if grains are being split into pieces. Change it by 0.5–1 at a time, or less for fine-tuning. |
+| `traditional: threshold_block_size` | `1000` | Size (nm) of the blocks used for local thresholding. Smaller blocks are more sensitive to local detail. |
+| `traditional: smoothing: sigma` | `4` | How much (nm) the image is smoothed first. More smoothing ignores more fine texture. |
+| `traditional: cleaning: area_threshold` | `100` | Holes smaller than this (nm²) are filled in. |
+| `traditional: cleaning: disk_radius_factor` | `50` | Size (nm) of the gaps that are closed. |
+| `height_bias` | `100` | Used by both methods. How strongly the boundary lines are pulled towards the lowest point between grains. `100` is a strong pull. |
 
-    Using this custom config file will mean your selection here overrides the default option and this segmentation method will be used.
+In the [multi-process notebook](../notebooks/perovstats-multi-process.ipynb), `threshold_offset` can be set with a slider and a live preview. The other settings go in a custom config file (see the [configuration guide](config.md)).
+
+---
+
+## Choosing the method
+
+### In the notebooks
+
+- **[perovstats-multi-process.ipynb](../notebooks/perovstats-multi-process.ipynb):** `segmentation_method` in section 4 of the **Settings** cell. Leave it as `"cellpose"` for results; set it to `"traditional"` only for a quick preview.
+- **[perovstats-demo.ipynb](../notebooks/perovstats-demo.ipynb):** runs both methods side by side to show the difference (`compare_with_cellpose = True`). Setting it to `False` runs traditional only, which is quicker for trying the demo but doesn't show the method used for results.
+
+### From the command line
+
+Put `-s` (or `--segmentation`) followed by the method **before** the word `process`:
+
+```console
+perovstats -s cellpose process
+```
+
+### In a config file
+
+In a custom config file (see the [configuration guide](config.md)):
+
+```yaml
+segmentation:
+  segmentation_method: cellpose   # "traditional" for previews only
+```
+
+If you set the method in more than one place, the command line wins over the config file, and the config file wins over the default.
