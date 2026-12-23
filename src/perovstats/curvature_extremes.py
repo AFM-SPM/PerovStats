@@ -62,9 +62,9 @@ def curvature_extremes(
     peaks = (L > np.percentile(L, 100 - peak_percent)) & ~valleys
 
     # 4. Remove small regions
-    min_px = max(1, int(round(min_area_um2 * 1e6 / pixel_to_nm_scaling**2)))
-    peaks = morphology.remove_small_objects(peaks, min_size=min_px)
-    valleys = morphology.remove_small_objects(valleys, min_size=min_px)
+    min_px = max(1, round(min_area_um2 * 1e6 / pixel_to_nm_scaling**2))
+    peaks = morphology.remove_small_objects(peaks, max_size=min_px - 1)
+    valleys = morphology.remove_small_objects(valleys, max_size=min_px - 1)
     return peaks, valleys
 
 
